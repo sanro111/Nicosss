@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Test: ¿Cuánto conocés a NicoSpuches? • Edición Pro</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.dots.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    :root {
+      --bg: #0a0015;
+      --card: rgba(30, 20, 60, 0.65);
+      --accent: #ff00cc;
+      --accent2: #00ffff;
+      --text: #f0eaff;
+      --success: #00ff9d;
+      --error: #ff3366;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    #vanta-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      opacity: 0.7;
+    }
+    header {
+      text-align: center;
+      padding: 3rem 1rem 1.5rem;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.6), transparent);
+    }
+    h1 {
+      font-size: 2.8rem;
+      background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 0.5rem;
+      text-shadow: 0 0 20px rgba(255,0,204,0.5);
+    }
+    .subtitle { font-size: 1.1rem; opacity: 0.85; margin-bottom: 1rem; }
+    .progress {
+      max-width: 600px;
+      margin: 0 auto 2rem;
+      height: 8px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transition: width 0.5s ease;
+    }
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 0 1.5rem 4rem;
+    }
+    .question-card {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,0,204,0.2);
+      border-radius: 16px;
+      padding: 2.5rem 2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      transform-style: preserve-3d;
+      perspective: 1200px;
+    }
+    .question-card:hover {
+      transform: translateY(-8px) rotateX(4deg) rotateY(4deg);
+      box-shadow: 0 20px 60px rgba(255,0,204,0.25);
+    }
+    .question {
+      font-size: 1.45rem;
+      margin-bottom: 2rem;
+      line-height: 1.4;
+    }
+    .options {
+      display: grid;
+      gap: 1rem;
+    }
+    .option-btn {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: white;
+      padding: 1.1rem 1.5rem;
+      font-size: 1.05rem;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      text-align: left;
+    }
+    .option-btn:hover {
+      background: rgba(255,0,204,0.15);
+      border-color: var(--accent);
+      transform: translateX(6px);
+    }
+    .option-btn.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 0 20px rgba(255,0,204,0.4);
+    }
+    .option-btn.correct {
+      background: var(--success);
+      border-color: var(--success);
+      box-shadow: 0 0 25px rgba(0,255,157,0.5);
+    }
+    .option-btn.wrong {
+      background: var(--error);
+      border-color: var(--error);
+      box-shadow: 0 0 25px rgba(255,51,102,0.5);
+    }
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 2.5rem;
+    }
+    .btn {
+      background: linear-gradient(45deg, var(--accent), #d600a8);
+      border: none;
+      color: white;
+      padding: 1rem 2rem;
+      font-size: 1.1rem;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 600;
+    }
+    .btn:hover { transform: scale(1.05); box-shadow: 0 0 30px rgba(255,0,204,0.5); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+    #result {
+      text-align: center;
+      padding: 3rem 2rem;
+      background: var(--card);
+      border-radius: 20px;
+      border: 1px solid rgba(0,255,157,0.3);
+      box-shadow: 0 0 40px rgba(0,255,157,0.2);
+    }
+    #result h2 { font-size: 3rem; margin-bottom: 1rem; color: var(--success); }
+    .social {
+      margin: 3rem 0 1rem;
+      text-align: center;
+    }
+    .social a {
+      color: var(--accent2);
+      margin: 0 1.2rem;
+      font-size: 1.4rem;
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    .social a:hover { color: var(--accent); }
+    footer {
+      text-align: center;
+      padding: 2rem;
+      opacity: 0.6;
+      font-size: 0.9rem;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<div id="vanta-bg"></div>
+
+<header>
+  <h1>¿Cuánto conocés a NicoSpuches?</h1>
+  <p class="subtitle">Test basado en información pública de Kick, TikTok e Instagram</p>
+  <div class="progress">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+</header>
+
+<main>
+  <div id="quiz">
+    <!-- Pregunta 1 -->
+    <div class="question-card" id="q1">
+      <div class="question">¿En qué plataforma hace stream principalmente NicoSpuches actualmente?</div>
+      <div class="options">
+        <button class="option-btn" data-correct="false">Twitch</button>
+        <button class="option-btn" data-correct="false">YouTube Gaming</button>
+        <button class="option-btn" data-correct="true">Kick</button>
+        <button class="option-btn" data-correct="false">Facebook Gaming</button>
+      </div>
+    </div>
+
+    <!-- Pregunta 2 -->
+    <div class="question-card hidden" id="q2">
+      <div class="question">¿Cuál es el tono principal de su contenido en clips y streams?</div>
+      <div class="options">
+        <button class="option-btn" data-correct="true">Humor random, chamuyo y charlas con desconocidos (Omegle/OmeTV/Tinder)</button>
+        <button class="option-btn" data-correct="false">Gameplays competitivos de shooters</button>
+        <button class="option-btn" data-correct="false">Reacciones a música y ASMR</button>
+        <button class="option-btn" data-correct="false">Tutoriales de cocina y vlogs diarios</button>
+      </div>
+    </div>
+
+    <!-- Pregunta 3 -->
+    <div class="question-card hidden" id="q3">
+      <div class="question">¿Qué dice aproximadamente en su bio de Kick?</div>
+      <div class="options">
+        <button class="option-btn" data-correct="true">"La posta no sé qué poner por acá pero si me seguís te apuesto una aceituna y dos corchos a que la vas a pasar piola"</button>
+        <button class="option-btn" data-correct="false">"El rey del chamuyo y las risas 24/7"</button>
+        <button class="option-btn" data-correct="false">"Streams serios y maduros, nada de pavadas"</button>
+        <button class="option-btn" data-correct="false">"Vení a ver gameplay pro y ganar subs"</button>
+      </div>
+    </div>
+
+    <!-- Pregunta 4 -->
+    <div class="question-card hidden" id="q4">
+      <div class="question">¿En qué categoría suele streamear la mayoría del tiempo?</div>
+      <div class="options">
+        <button class="option-btn" data-correct="true">Just Chatting (con tags de humor, anécdotas, español, 18+)</button>
+        <button class="option-btn" data-correct="false">Valorant / FPS</button>
+        <button class="option-btn" data-correct="false">IRL en la calle</button>
+        <button class="option-btn" data-correct="false">Música en vivo</button>
+      </div>
+    </div>
+
+    <!-- Pregunta 5 -->
+    <div class="question-card hidden" id="q5">
+      <div class="question">¿Cuál es uno de sus usuarios más conocidos en TikTok?</div>
+      <div class="options">
+        <button class="option-btn" data-correct="true">@nico_spuches</button>
+        <button class="option-btn" data-correct="false">@nicospuches_oficial</button>
+        <button class="option-btn" data-correct="false">@spuchesnico</button>
+        <button class="option-btn" data-correct="false">@nico_chamuyo</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="result" class="hidden">
+    <h2 id="scoreText"></h2>
+    <p id="message"></p>
+    <button class="btn" onclick="resetQuiz()">Hacer el test de nuevo</button>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="btn" id="prevBtn" disabled>Anterior</button>
+    <button class="btn" id="nextBtn">Siguiente</button>
+  </div>
+</main>
+
+<div class="social">
+  <p>Seguilo en sus redes oficiales:</p>
+  <a href="https://kick.com/nicospuches" target="_blank" title="Kick"><i class="fab fa-kickstarter"></i> Kick</a>
+  <a href="https://www.tiktok.com/@nico_spuches" target="_blank" title="TikTok"><i class="fab fa-tiktok"></i> TikTok</a>
+  <a href="https://www.instagram.com/nicospuches_/" target="_blank" title="Instagram"><i class="fab fa-instagram"></i> Instagram</a>
+</div>
+
+<footer>
+  Fan-page no oficial • 100% información pública • Enero 2026 • Hecho con ❤️ y Vanta.js
+</footer>
+
+<script>
+  VANTA.DOTS({
+    el: "#vanta-bg",
+    mouseControls: true,
+    touchControls: true,
+    gyroControls: false,
+    minHeight: 200,
+    minWidth: 200,
+    scale: 1.05,
+    scaleMobile: 1,
+    color: 0xff00cc,
+    color2: 0x00ffff,
+    backgroundColor: 0x0a0015,
+    showDots: true,
+    spacing: 18,
+    maxDistance: 22
+  });
+
+  const questions = document.querySelectorAll('.question-card');
+  const total = questions.length;
+  let current = 0;
+  let score = 0;
+  let answers = [];
+
+  const progressBar = document.getElementById('progressBar');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+
+  function updateProgress() {
+    progressBar.style.width = `${((current + 1) / total) * 100}%`;
+  }
+
+  function showQuestion(idx) {
+    questions.forEach((q, i) => q.classList.toggle('hidden', i !== idx));
+    prevBtn.disabled = idx === 0;
+    nextBtn.textContent = idx === total - 1 ? 'Ver Resultados' : 'Siguiente';
+    updateProgress();
+  }
+
+  function selectOption(btn) {
+    const card = btn.closest('.question-card');
+    const opts = card.querySelectorAll('.option-btn');
+    opts.forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+
+    const isCorrect = btn.dataset.correct === 'true';
+    answers[current] = isCorrect;
+    if (isCorrect) score++;
+
+    opts.forEach(b => {
+      if (b.dataset.correct === 'true') b.classList.add('correct');
+      else if (b.classList.contains('selected')) b.classList.add('wrong');
+      b.disabled = true;
+    });
+  }
+
+  questions.forEach(card => {
+    card.querySelectorAll('.option-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!btn.disabled) selectOption(btn);
+      });
+    });
+  });
+
+  nextBtn.addEventListener('click', () => {
+    if (current < total - 1) {
+      current++;
+      showQuestion(current);
+    } else {
+      showResult();
+    }
+  });
+
+  prevBtn.addEventListener('click', () => {
+    if (current > 0) {
+      current--;
+      showQuestion(current);
+    }
+  });
+
+  function showResult() {
+    document.getElementById('quiz').classList.add('hidden');
+    document.querySelector('.nav-buttons').classList.add('hidden');
+    const result = document.getElementById('result');
+    result.classList.remove('hidden');
+
+    const percent = Math.round((score / total) * 100);
+    document.getElementById('scoreText').textContent = `${score}/${total} (${percent}%)`;
+
+    let msg = '';
+    if (score === total) msg = "¡Sos el máximo conocedor de NicoSpuches! Te sabés hasta la apuesta de la aceituna y los corchos 🔥";
+    else if (score >= 4) msg = "Muy bien, sos un seguidor fiel. Te falta poco para ser pro en sus OmeTV y chamuyos 😂";
+    else if (score >= 3) msg = "Nada mal, conocés lo básico. Dale que con más streams subís fácil el puntaje.";
+    else msg = "Te falta ver más Just Chatting... ¡Entrá a Kick y ponete al día con Nico! 🚀";
+
+    document.getElementById('message').textContent = msg;
+  }
+
+  function resetQuiz() {
+    location.reload();
+  }
+
+  // Inicio
+  showQuestion(0);
+</script>
+</body>
+</html>
